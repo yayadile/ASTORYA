@@ -12,6 +12,69 @@ import 'story_configs.dart';
 class StoryListPage extends StatelessWidget {
   const StoryListPage({super.key});
 
+  // --------------------------------------------------------------- data -----
+  //
+  // Aset yang benar-benar ada saat ini:
+  //   - Marker : 'assets/images/a4_1.png'          (A4, lebar cetak ~21 cm)
+  //   - Plane  : 'assets/models/meshplane.glb'     (plane UV-mapped marker)
+  //   - Video  : 'assets/videos/pg1.mp4'
+  //   - VO     : 'assets/audio/vo/page1-english.wav'
+  //   - BGM    : 'assets/audio/bgm/bgm1.mp3'
+  //   - SRT    : 'assets/srt/page1-english.srt'    (sumber teks subtitle,
+  //              disalin manual ke _page1Cues di bawah)
+
+  /// Marker yang dipakai bersama oleh semua cerita di bawah.
+  static const String _marker = 'assets/images/a4_1.png';
+
+  /// Plane yang dipakai mode "video model" (native GL quad + WebAR tekstur).
+  static const String _plane = 'assets/models/meshplane.glb';
+
+  /// Subtitle cerita halaman 1 — disalin dari `assets/srt/page1-english.srt`
+  /// (file .srt TIDAK dibaca otomatis oleh app, jadi setiap ubah .srt wajib
+  /// salin ulang ke sini lalu rebuild).
+  ///
+  /// Sinkron ke posisi Voiceover, jadi hanya tampil pada config yang mengisi
+  /// `voiceoverUrl`. Rentang waktu harus sama dengan .srt.
+  static const List<SubtitleCue> _page1Cues = <SubtitleCue>[
+    SubtitleCue(
+      start: 0.0,
+      end: 6.0,
+      id: 'Di Hutan Dendaka yang indah,\nSinta melihat kijang emas yang berkilau.',
+      en: 'In the beautiful Dendaka Forest,\nSinta saw dazzling golden deer.',
+    ),
+    SubtitleCue(
+      start: 6.0,
+      end: 8.36,
+      id: 'Dia meminta Rama untuk menangkapnya.',
+      en: 'She asked Rama to catch it for her.',
+    ),
+    SubtitleCue(
+      start: 8.36,
+      end: 14.16,
+      id: 'Demi membahagiakan istrinya, Rama masuk jauh ke dalam\nhutan gelap untuk mengejar kijang emas itu.',
+      en: 'To make his wife happy, Rama went deep into\nthe dark forest to chase the golden deer',
+    ),
+  ];
+
+  /// Cerita 1: video 3D + audio - video ditempel pada plane di atas marker
+  /// (native: quad GL per-frame; WebAR: tekstur meshplane.glb). Tracking
+  /// beneran, bukan overlay widget.
+  static final ArStoryConfig _videoStory = ArStoryConfig(
+    markerImagePath: _marker,
+    voiceoverUrl: 'assets/audio/vo/page1-english.wav',
+    bgmUrl: 'assets/audio/bgm/bgm1.mp3',
+    modelPath: _plane,
+    modelVideoPath: 'assets/videos/pg1.mp4',
+    modelVideoRotation: 180,
+    modelVideoMirrored: true,
+    videoMuted: true, // audio video dibisukan, suara dari Voiceover.
+    videoLoop: true,
+    subtitles: _page1Cues,
+  );
+
+  /// Existing production AR configuration, reused by direct "Mulai" entry.
+  static ArStoryConfig get videoStory => _videoStory;
+
   // -------------------------------------------------------------- handlers --
 
   void _openStory(BuildContext context, ArStoryConfig config) {

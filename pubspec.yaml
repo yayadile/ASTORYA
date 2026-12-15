@@ -57,3 +57,12 @@ flutter:
     - assets/audio/vo/
     - assets/audio/bgm/
     - assets/srt/
+    - asset/splash_screen/
+    - asset/menu_utama/
+    - "asset/petunjuk&tentang/"
+
+  fonts:
+    - family: FrauncesSuperSoftWonky
+      fonts:
+        - asset: asset/fonts/Fraunces-Soft-Black.ttf
+          weight: 900
