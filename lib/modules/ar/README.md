@@ -68,12 +68,76 @@ final config = ArStoryConfig(
 
   // Subtitle ------------------------------------------------------------
   subtitles: const [
-    SubtitleCue(start: 0.0, end: 4.5,
-        id: 'Selamat datang di Borobudur.',
-        en: 'Welcome to Borobudur.'),
-    SubtitleCue(start: 4.5, end: 9.0,
-        id: 'Candi Buddha terbesar di dunia.',
-        en: 'The largest Buddhist temple in the world.'),
+    SubtitleCue(
+        start: 0.0,
+        end: 6.0,
+        en: 'In the beautiful Dendaka Forest,\nSinta saw dazzling golden deer.',
+      ),
+      SubtitleCue(
+        start: 6.0,
+        end: 8.36,
+        en: 'She asked Rama to catch it for her.',
+      ),
+      SubtitleCue(
+        start: 8.36,
+        end: 14.16,
+        en: 'To make his wife happy, Rama went deep into\nthe dark forest to chase the golden deer',
+      ),
+    ],
+  );
+
+  /// Cerita 2: video TANPA audio (VO & BGM sengaja dikosongkan).
+  /// Berguna buat test murni video/marker tanpa ribet nyiapin suara.
+  static final ArStoryConfig _videoOnly = ArStoryConfig(
+    markerImagePath: _marker,
+    // voiceoverUrl & bgmUrl tidak diisi -> cerita tetap jalan (hening).
+    videoPath: 'assets/videos/pg1.mp4',
+    videoWidthFraction: 0.82,
+    videoMuted: true,
+    videoLoop: true,
+    subtitles: const <SubtitleCue>[
+      SubtitleCue(
+        start: 0.0,
+        end: 6.0,
+        en: 'In the beautiful Dendaka Forest,\nSinta saw dazzling golden deer.',
+      ),
+      SubtitleCue(
+        start: 6.0,
+        end: 8.36,
+        en: 'She asked Rama to catch it for her.',
+      ),
+      SubtitleCue(
+        start: 8.36,
+        end: 14.16,
+        en: 'To make his wife happy, Rama went deep into\nthe dark forest to chase the golden deer',
+      ),
+    ],
+  );
+
+  /// Cerita 3: plane 3D mentah (tanpa video) + VO & BGM.
+  static final ArStoryConfig _modelStory = ArStoryConfig(
+    markerImagePath: _marker,
+    voiceoverUrl: 'assets/audio/vo/page1-english.wav',
+    bgmUrl: 'assets/audio/bgm/bgm1.mp3',
+    modelPath: _plane,
+    modelScale: 1.0,
+    modelLift: 0.02,
+    subtitles: const <SubtitleCue>[
+      SubtitleCue(
+        start: 0.0,
+        end: 6.0,
+        en: 'In the beautiful Dendaka Forest,\nSinta saw dazzling golden deer.',
+      ),
+      SubtitleCue(
+        start: 6.0,
+        end: 8.36,
+        en: 'She asked Rama to catch it for her.',
+      ),
+      SubtitleCue(
+        start: 8.36,
+        end: 14.16,
+        en: 'To make his wife happy, Rama went deep into\nthe dark forest to chase the golden deer',
+      ),
   ],
 
   // Perilaku (opsional) -------------------------------------------------
