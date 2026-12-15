@@ -21,6 +21,7 @@ class AstoryaArHud extends StatefulWidget {
     this.arError,
     this.onClose,
     this.onFullscreen,
+    this.pageLabel,
   });
 
   final AstoryaArController controller;
@@ -37,6 +38,10 @@ class AstoryaArHud extends StatefulWidget {
 
   /// Ditampilkan di tombol fullscreen control bar (hanya bila ada video).
   final VoidCallback? onFullscreen;
+
+  /// Label halaman aktif pada mode multi-marker (mis. "Halaman 3 / 12").
+  /// `null` = mode satu halaman, label tidak ditampilkan.
+  final String? pageLabel;
 
   @override
   State<AstoryaArHud> createState() => _AstoryaArHudState();
@@ -127,6 +132,32 @@ class _AstoryaArHudState extends State<AstoryaArHud> {
                         onClose: widget.onClose,
                         onFullscreen: widget.onFullscreen,
                       ),
+                      // Badge halaman aktif (mode multi-marker saja).
+                      if (widget.pageLabel != null)
+                        Center(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.black54,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: Colors.white24),
+                              ),
+                              child: Text(
+                                widget.pageLabel!,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       if (error != null) _ErrorBanner(message: error),
                     ],
                   ),

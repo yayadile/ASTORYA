@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../modules/ar/astorya_ar.dart';
-import '../story/story_list_page.dart';
+import '../story/story_configs.dart';
 import '../info_pages/info_page_route.dart';
 import '../petunjuk/petunjuk_page.dart';
 import '../tentang/tentang_page.dart';
@@ -89,12 +89,13 @@ class HomeScreen extends StatelessWidget {
   VoidCallback _startHandler(BuildContext context) =>
       onStart ?? () => _goMulai(context);
 
-  // Reuse StoryListPage's configured story while skipping its debug selection UI.
+  // Mode multi-marker: tombol Mulai langsung menyalakan kamera dengan
+  // SEMUA marker halaman aktif - scan halaman apa pun langsung tampil.
   void _goMulai(BuildContext context) {
     Navigator.push<void>(
       context,
       MaterialPageRoute<void>(
-        builder: (_) => AstoryaArView(config: StoryListPage.videoStory),
+        builder: (_) => AstoryaArView.all(configs: StoryConfigs.all),
       ),
     );
   }

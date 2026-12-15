@@ -12,71 +12,19 @@ import 'story_configs.dart';
 class StoryListPage extends StatelessWidget {
   const StoryListPage({super.key});
 
-  // --------------------------------------------------------------- data -----
-  //
-  // Aset yang benar-benar ada saat ini:
-  //   - Marker : 'assets/images/a4_1.png'          (A4, lebar cetak ~21 cm)
-  //   - Plane  : 'assets/models/meshplane.glb'     (plane UV-mapped marker)
-  //   - Video  : 'assets/videos/pg1.mp4'
-  //   - VO     : 'assets/audio/vo/page1-english.wav'
-  //   - BGM    : 'assets/audio/bgm/bgm1.mp3'
-  //   - SRT    : 'assets/srt/page1-english.srt'    (sumber teks subtitle,
-  //              disalin manual ke _page1Cues di bawah)
-
-  /// Marker yang dipakai bersama oleh semua cerita di bawah.
-  static const String _marker = 'assets/images/a4_1.png';
-
-  /// Plane yang dipakai mode "video model" (native GL quad + WebAR tekstur).
-  static const String _plane = 'assets/models/meshplane.glb';
-
-  /// Subtitle cerita halaman 1 — disalin dari `assets/srt/page1-english.srt`
-  /// (file .srt TIDAK dibaca otomatis oleh app, jadi setiap ubah .srt wajib
-  /// salin ulang ke sini lalu rebuild).
-  ///
-  /// Sinkron ke posisi Voiceover, jadi hanya tampil pada config yang mengisi
-  /// `voiceoverUrl`. Rentang waktu harus sama dengan .srt.
-  static const List<SubtitleCue> _page1Cues = <SubtitleCue>[
-    SubtitleCue(
-      start: 0.0,
-      end: 6.0,
-      id: 'Di Hutan Dendaka yang indah,\nSinta melihat kijang emas yang berkilau.',
-      en: 'In the beautiful Dendaka Forest,\nSinta saw dazzling golden deer.',
-    ),
-    SubtitleCue(
-      start: 6.0,
-      end: 8.36,
-      id: 'Dia meminta Rama untuk menangkapnya.',
-      en: 'She asked Rama to catch it for her.',
-    ),
-    SubtitleCue(
-      start: 8.36,
-      end: 14.16,
-      id: 'Demi membahagiakan istrinya, Rama masuk jauh ke dalam\nhutan gelap untuk mengejar kijang emas itu.',
-      en: 'To make his wife happy, Rama went deep into\nthe dark forest to chase the golden deer',
-    ),
-  ];
-
-  /// Cerita 1: video 3D + audio - video ditempel pada plane di atas marker
-  /// (native: quad GL per-frame; WebAR: tekstur meshplane.glb). Tracking
-  /// beneran, bukan overlay widget.
-  static final ArStoryConfig _videoStory = ArStoryConfig(
-    markerImagePath: _marker,
-    voiceoverUrl: 'assets/audio/vo/page1-english.wav',
-    bgmUrl: 'assets/audio/bgm/bgm1.mp3',
-    modelPath: _plane,
-    modelVideoPath: 'assets/videos/pg1.mp4',
-    modelVideoRotation: 180,
-    modelVideoMirrored: true,
-    videoMuted: true, // audio video dibisukan, suara dari Voiceover.
-    videoLoop: true,
-    subtitles: _page1Cues,
-  );
-
-  /// Existing production AR configuration, reused by direct "Mulai" entry.
-  static ArStoryConfig get videoStory => _videoStory;
-
   // -------------------------------------------------------------- handlers --
 
+  /// Mode multi-marker: SEMUA halaman aktif sekaligus dalam satu sesi kamera.
+  void _openAllStories(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => AstoryaArView.all(configs: StoryConfigs.all),
+      ),
+    );
+  }
+
+  /// Mode satu halaman (marker tunggal) - dipakai untuk uji per halaman.
   void _openStory(BuildContext context, ArStoryConfig config) {
     Navigator.push(
       context,
@@ -104,20 +52,39 @@ class StoryListPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          // --- Mode utama: semua marker sekaligus ---
           _StoryCard(
-            title: 'Halaman 1 · Video 3D + Audio',
-            subtitle: 'Marker a4_1 + pg1.mp4 + VO & BGM',
-            icon: Icons.looks_one_rounded,
-            onTap: () => _openStory(context, StoryConfigs.page1),
+            title: 'Mulai · Semua Halaman',
+            subtitle: '12 marker aktif bersamaan - scan halaman apa pun '
+                'langsung tampil adegannya',
+            icon: Icons.center_focus_strong_rounded,
+            highlight: true,
+            onTap: () => _openAllStories(context),
           ),
           const SizedBox(height: 12),
-          _StoryCard(
-            title: 'Halaman 2 · Video 3D + BGM',
-            subtitle: 'Marker a4_2 + pg2.mp4 + VO & BGM',
-            icon: Icons.looks_two_rounded,
-            onTap: () => _openStory(context, StoryConfigs.page2),
+          const Padding(
+            padding: EdgeInsets.only(left: 4, bottom: 8),
+            child: Text(
+              'Uji per halaman',
+              style: TextStyle(
+                color: Colors.white60,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.5,
+              ),
+            ),
           ),
-          const SizedBox(height: 12),
+          // --- Per halaman (1-12) ---
+          for (var n = 1; n <= StoryConfigs.all.length; n++) ...[
+            _StoryCard(
+              pageNumber: n,
+              title: 'Halaman $n',
+              subtitle: _pageSubtitle(n),
+              onTap: () => _openStory(context, StoryConfigs.all[n - 1]),
+            ),
+            const SizedBox(height: 12),
+          ],
+          // --- Varian uji coba ---
           _StoryCard(
             title: 'Video Saja (Tanpa Audio)',
             subtitle: 'Test murni video/marker, VO & BGM kosong',
@@ -142,26 +109,43 @@ class StoryListPage extends StatelessWidget {
       ),
     );
   }
+
+  /// Subtitle kartu halaman - nama file mengikuti mapping aset final.
+  static String _pageSubtitle(int n) {
+    final config = StoryConfigs.all[n - 1];
+    final marker = config.markerImageName;
+    final video = config.modelVideoPath?.split('/').last ?? '-';
+    return 'Marker $marker + $video + VO';
+  }
 }
 
 class _StoryCard extends StatelessWidget {
   const _StoryCard({
     required this.title,
     required this.subtitle,
-    required this.icon,
     required this.onTap,
+    this.icon,
+    this.pageNumber,
+    this.highlight = false,
   });
 
   final String title;
   final String subtitle;
-  final IconData icon;
+  final IconData? icon;
+
+  /// Bila diisi, avatar menampilkan angka halaman (bukan [icon]).
+  final int? pageNumber;
+
+  /// true bila kartu ini tombol utama ("Mulai").
+  final bool highlight;
+
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Card(
       elevation: 0,
-      color: const Color(0xFF151A2E),
+      color: highlight ? const Color(0xFF2A1F55) : const Color(0xFF151A2E),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -171,8 +155,18 @@ class _StoryCard extends StatelessWidget {
           child: Row(
             children: [
               CircleAvatar(
-                backgroundColor: const Color(0xFF7B4BFF),
-                child: Icon(icon, color: Colors.white),
+                backgroundColor: highlight
+                    ? const Color(0xFF9B6BFF)
+                    : const Color(0xFF7B4BFF),
+                child: pageNumber != null
+                    ? Text(
+                        '$pageNumber',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      )
+                    : Icon(icon, color: Colors.white),
               ),
               const SizedBox(width: 16),
               Expanded(

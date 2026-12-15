@@ -153,6 +153,29 @@ Navigator.push(
 );
 ```
 
+### Mode multi-marker (semua halaman sekaligus)
+
+Selain mode satu-halaman di atas, tersedia konstruktor `AstoryaArView.all` yang
+mendaftarkan **semua** marker dalam satu sesi kamera - sesuai spesifikasi
+"media fisik adalah navigasi":
+
+```dart
+Navigator.push(
+  context,
+  MaterialPageRoute<void>(
+    builder: (_) => AstoryaArView.all(configs: StoryConfigs.all),
+  ),
+);
+```
+
+- Semua marker (mis. `a4_1..a4_12`) aktif bersamaan; scan halaman mana pun
+  langsung menampilkan adegannya (video + VO + subtitle halaman itu).
+- Saat marker **berbeda** terdeteksi berturut-turut (~300 ms, debounce agar
+  tidak bolak-balik saat dua marker masuk frame bersamaan), view berpindah
+  halaman sendiri: controller lama di-dispose (VO/BGM berhenti), controller +
+  video marker native diganti ke halaman baru.
+- Badge "Halaman N / 12" ditampilkan di HUD untuk menandai halaman aktif.
+
 Karena semua parameter dikirim lewat `ArStoryConfig`, halaman pemanggil tidak
 perlu tahu apa pun tentang AR. Update UI/UX aplikasi cukup menyentuh widget di
 dalam `lib/modules/ar/widgets/`, tanpa mengubah cara pemanggilan.

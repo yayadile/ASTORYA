@@ -1,17 +1,28 @@
 import '../../modules/ar/astorya_ar.dart';
 import '../../modules/webar/webar.dart';
+import 'story_subtitles.dart';
 
-/// Sumber data semua cerita, satu konfigurasi per halaman.
+/// Sumber data semua cerita, satu konfigurasi per halaman (1-12).
 ///
 /// Modul AR ([AstoryaArView]) sengaja TETAP generik: satu widget + satu
 /// controller dipakai semua halaman. Yang berbeda antar halaman hanya data
 /// di file ini (marker, video, VO, BGM, subtitle), jadi menambah halaman
 /// baru = menambah satu `ArStoryConfig` di sini, bukan membuat layar baru.
 ///
+/// Dua cara memakai [AstoryaArView]:
+///
 /// ```dart
+/// // Satu halaman (marker tunggal):
 /// Navigator.push(
 ///   context,
 ///   MaterialPageRoute(builder: (_) => AstoryaArView(config: StoryConfigs.page2)),
+/// );
+///
+/// // SEMUA halaman sekaligus (12 marker aktif - scan halaman apa pun
+/// // langsung tampil adegannya; media fisik = navigasi):
+/// Navigator.push(
+///   context,
+///   MaterialPageRoute(builder: (_) => AstoryaArView(configs: StoryConfigs.all)),
 /// );
 /// ```
 abstract final class StoryConfigs {
@@ -25,143 +36,237 @@ abstract final class StoryConfigs {
   static const String bgm = 'assets/audio/bgm/bgm1.mp3';
 
   // -------------------------------------------------------------- halaman ---
+  //
+  // Nama file mengikuti mapping urutan baru:
+  //   marker a4_N.jpg <-> video pgN.mp4 <-> VO pageN-english.* <-> SRT pageN
+  //
+  // `modelVideoRotation: 180` + `modelVideoMirrored: true` dipakai semua
+  // halaman: rotasi menyamakan sudut video terhadap kertas cetak, sedangkan
+  // mirror membalik sumbu-X agar video tidak tampak kecerminan (konten
+  // kebalik kiri-kanan). Ubah per halaman bila hasilnya masih kurang pas.
 
-  /// Halaman 1 - marker A4 versi 1 (landscape 3508x2480).
-  static const String page1Marker = 'assets/images/a4_1.png';
-  static const String page1Video = 'assets/videos/pg1.mp4';
-  static const String page1Voiceover = 'assets/audio/vo/page1-english.wav';
-
-  /// Halaman 2 - marker A4 versi 2 (landscape 3508x2480).
-  static const String page2Marker = 'assets/images/a4_2.png';
-  static const String page2Video = 'assets/videos/pg2.mp4';
-
-  /// Voiceover halaman 2 (durasi ±16,7 detik).
-  static const String page2Voiceover = 'assets/audio/vo/page2-english.mp3';
-
-  // ------------------------------------------------------------ subtitle ----
-
-  /// Subtitle halaman 1, disalin dari `assets/srt/page1-english.srt`
-  /// (file .srt tidak dibaca otomatis oleh app - setiap ubah .srt wajib
-  /// salin ulang ke sini lalu rebuild).
-  ///
-  /// Sinkron ke posisi Voiceover, jadi hanya tampil pada config yang mengisi
-  /// `voiceoverUrl`. Rentang waktu harus sama dengan .srt.
-  static const List<SubtitleCue> page1Subtitles = <SubtitleCue>[
-    SubtitleCue(
-      start: 0.0,
-      end: 6.0,
-      id: 'Di Hutan Dendaka yang indah,\nSinta melihat kijang emas yang berkilau.',
-      en: 'In the beautiful Dendaka Forest,\nSinta saw dazzling golden deer.',
-    ),
-    SubtitleCue(
-      start: 6.0,
-      end: 8.36,
-      id: 'Dia meminta Rama untuk menangkapnya.',
-      en: 'She asked Rama to catch it for her.',
-    ),
-    SubtitleCue(
-      start: 8.36,
-      end: 14.16,
-      id: 'Demi membahagiakan istrinya, Rama masuk jauh ke dalam\n'
-          'hutan gelap untuk mengejar kijang emas itu.',
-      en: 'To make his wife happy, Rama went deep into\n'
-          'the dark forest to chase the golden deer',
-    ),
-  ];
-
-  /// Subtitle halaman 2, disalin dari `assets/srt/page2-english.srt`.
-  ///
-  /// Teks Indonesia masih terjemahan draf - sesuaikan bila naskah resmi
-  /// berbeda, dan jaga rentang waktu tetap sama dengan .srt.
-  static const List<SubtitleCue> page2Subtitles = <SubtitleCue>[
-    SubtitleCue(
-      start: 0.44,
-      end: 4.67,
-      id: 'Sebelum pergi mencari Rama, Laksmana merasa khawatir,',
-      en: 'Before leaving to find Rama, Laksmana felt worry,',
-    ),
-    SubtitleCue(
-      start: 4.68,
-      end: 10.87,
-      id: 'ia menggambar lingkaran pelindung magis di sekeliling Sinta.\n'
-          '"Tolong tetap di dalam lingkaran ini,',
-      en: 'he drew a magical protective circle around Sinta.\n'
-          '"Please stay inside the circle,',
-    ),
-    SubtitleCue(
-      start: 10.88,
-      end: 16.71,
-      id: 'adikku, kamu akan aman dari bahaya apa pun!"\n'
-          'pesan Laksmana sebelum ia pergi.',
-      en: 'sister, you will be safe from any harm!"\n'
-          'Laksmana advised before he left.',
-    ),
-  ];
-
-  // --------------------------------------------------------------- config ---
-
-  /// Cerita 1: video 3D + VO + BGM - video ditempel pada plane di atas
-  /// marker (native: quad GL per-frame; WebAR: tekstur meshplane.glb).
-  /// Tracking beneran, bukan overlay widget.
+  /// Halaman 1 - marker A4 `a4_1.jpg`.
   static final ArStoryConfig page1 = ArStoryConfig(
-    markerImagePath: page1Marker,
-    voiceoverUrl: page1Voiceover,
+    markerImagePath: 'assets/markers/a4_1.jpg',
+    voiceoverUrl: 'assets/audio/vo/page1-english.wav',
     bgmUrl: bgm,
     modelPath: plane,
-    modelVideoPath: page1Video,
+    modelVideoPath: 'assets/videos/pg1.mp4',
     modelVideoRotation: 180,
+    modelVideoMirrored: true,
     videoMuted: true, // audio video dibisukan, suara dari Voiceover.
     videoLoop: true,
-    subtitles: page1Subtitles,
+    subtitles: StorySubtitles.page1,
   );
 
-  /// Cerita 2: video 3D + VO + BGM, dengan BGM yang sama seperti halaman 1.
-  ///
-  /// Marker halaman 2 dicetak dengan orientasi yang sama seperti halaman 1,
-  /// jadi [ArStoryConfig.modelVideoRotation] memakai 180. Bila video tampak
-  /// miring/terbalik di atas kertas, ubah ke 0/90/180/270.
+  /// Halaman 2 - marker A4 `a4_2.jpg`.
   static final ArStoryConfig page2 = ArStoryConfig(
-    markerImagePath: page2Marker,
-    voiceoverUrl: page2Voiceover,
+    markerImagePath: 'assets/markers/a4_2.jpg',
+    voiceoverUrl: 'assets/audio/vo/page2-english.wav',
     bgmUrl: bgm,
     modelPath: plane,
-    modelVideoPath: page2Video,
+    modelVideoPath: 'assets/videos/pg2.mp4',
     modelVideoRotation: 180,
+    modelVideoMirrored: true,
     videoMuted: true,
     videoLoop: true,
-    subtitles: page2Subtitles,
+    subtitles: StorySubtitles.page2,
   );
+
+  /// Halaman 3 - marker A4 `a4_3.jpg`.
+  static final ArStoryConfig page3 = ArStoryConfig(
+    markerImagePath: 'assets/markers/a4_3.jpg',
+    voiceoverUrl: 'assets/audio/vo/page3-english.mp3',
+    bgmUrl: bgm,
+    modelPath: plane,
+    modelVideoPath: 'assets/videos/pg3.mp4',
+    modelVideoRotation: 180,
+    modelVideoMirrored: true,
+    videoMuted: true,
+    videoLoop: true,
+    subtitles: StorySubtitles.page3,
+  );
+
+  /// Halaman 4 - marker A4 `a4_4.jpg`.
+  static final ArStoryConfig page4 = ArStoryConfig(
+    markerImagePath: 'assets/markers/a4_4.jpg',
+    voiceoverUrl: 'assets/audio/vo/page4-english.mp3',
+    bgmUrl: bgm,
+    modelPath: plane,
+    modelVideoPath: 'assets/videos/pg4.mp4',
+    modelVideoRotation: 180,
+    modelVideoMirrored: true,
+    videoMuted: true,
+    videoLoop: true,
+    subtitles: StorySubtitles.page4,
+  );
+
+  /// Halaman 5 - marker A4 `a4_5.jpg`.
+  static final ArStoryConfig page5 = ArStoryConfig(
+    markerImagePath: 'assets/markers/a4_5.jpg',
+    voiceoverUrl: 'assets/audio/vo/page5-english.mp3',
+    bgmUrl: bgm,
+    modelPath: plane,
+    modelVideoPath: 'assets/videos/pg5.mp4',
+    modelVideoRotation: 180,
+    modelVideoMirrored: true,
+    videoMuted: true,
+    videoLoop: true,
+    subtitles: StorySubtitles.page5,
+  );
+
+  /// Halaman 6 - marker A4 `a4_6.jpg`.
+  static final ArStoryConfig page6 = ArStoryConfig(
+    markerImagePath: 'assets/markers/a4_6.jpg',
+    voiceoverUrl: 'assets/audio/vo/page6-english.wav',
+    bgmUrl: bgm,
+    modelPath: plane,
+    modelVideoPath: 'assets/videos/pg6.mp4',
+    modelVideoRotation: 180,
+    modelVideoMirrored: true,
+    videoMuted: true,
+    videoLoop: true,
+    subtitles: StorySubtitles.page6,
+  );
+
+  /// Halaman 7 - marker A4 `a4_7.jpg`.
+  static final ArStoryConfig page7 = ArStoryConfig(
+    markerImagePath: 'assets/markers/a4_7.jpg',
+    voiceoverUrl: 'assets/audio/vo/page7-english.wav',
+    bgmUrl: bgm,
+    modelPath: plane,
+    modelVideoPath: 'assets/videos/pg7.mp4',
+    modelVideoRotation: 180,
+    modelVideoMirrored: true,
+    videoMuted: true,
+    videoLoop: true,
+    subtitles: StorySubtitles.page7,
+  );
+
+  /// Halaman 8 - marker A4 `a4_8.jpg`.
+  static final ArStoryConfig page8 = ArStoryConfig(
+    markerImagePath: 'assets/markers/a4_8.jpg',
+    voiceoverUrl: 'assets/audio/vo/page8-english.wav',
+    bgmUrl: bgm,
+    modelPath: plane,
+    modelVideoPath: 'assets/videos/pg8.mp4',
+    modelVideoRotation: 180,
+    modelVideoMirrored: true,
+    videoMuted: true,
+    videoLoop: true,
+    subtitles: StorySubtitles.page8,
+  );
+
+  /// Halaman 9 - marker A4 `a4_9.jpg`.
+  static final ArStoryConfig page9 = ArStoryConfig(
+    markerImagePath: 'assets/markers/a4_9.jpg',
+    voiceoverUrl: 'assets/audio/vo/page9-english.wav',
+    bgmUrl: bgm,
+    modelPath: plane,
+    modelVideoPath: 'assets/videos/pg9.mp4',
+    modelVideoRotation: 180,
+    modelVideoMirrored: true,
+    videoMuted: true,
+    videoLoop: true,
+    subtitles: StorySubtitles.page9,
+  );
+
+  /// Halaman 10 - marker A4 `a4_10.jpg`.
+  static final ArStoryConfig page10 = ArStoryConfig(
+    markerImagePath: 'assets/markers/a4_10.jpg',
+    voiceoverUrl: 'assets/audio/vo/page10-english.wav',
+    bgmUrl: bgm,
+    modelPath: plane,
+    modelVideoPath: 'assets/videos/pg10.mp4',
+    modelVideoRotation: 180,
+    modelVideoMirrored: true,
+    videoMuted: true,
+    videoLoop: true,
+    subtitles: StorySubtitles.page10,
+  );
+
+  /// Halaman 11 - marker A4 `a4_11.jpg` (sumber pg11fin).
+  static final ArStoryConfig page11 = ArStoryConfig(
+    markerImagePath: 'assets/markers/a4_11.jpg',
+    voiceoverUrl: 'assets/audio/vo/page11-english.wav',
+    bgmUrl: bgm,
+    modelPath: plane,
+    modelVideoPath: 'assets/videos/pg11.mp4',
+    modelVideoRotation: 180,
+    modelVideoMirrored: true,
+    videoMuted: true,
+    videoLoop: true,
+    subtitles: StorySubtitles.page11,
+  );
+
+  /// Halaman 12 - marker A4 `a4_12.jpg` (sumber pg10 -> urutan baru).
+  static final ArStoryConfig page12 = ArStoryConfig(
+    markerImagePath: 'assets/markers/a4_12.jpg',
+    voiceoverUrl: 'assets/audio/vo/page12-english.wav',
+    bgmUrl: bgm,
+    modelPath: plane,
+    modelVideoPath: 'assets/videos/pg12.mp4',
+    modelVideoRotation: 180,
+    modelVideoMirrored: true,
+    videoMuted: true,
+    videoLoop: true,
+    subtitles: StorySubtitles.page12,
+  );
+
+  // -------------------------------------------------------- multi-marker ---
+
+  /// Semua halaman, urut 1-12. Dipakai mode multi-marker: seluruh marker
+  /// didaftarkan dalam satu sesi AR, dan `onImageDetected(imageName)`
+  /// dipakai untuk berpindah halaman (media fisik = navigasi).
+  static final List<ArStoryConfig> all = <ArStoryConfig>[
+    page1,
+    page2,
+    page3,
+    page4,
+    page5,
+    page6,
+    page7,
+    page8,
+    page9,
+    page10,
+    page11,
+    page12,
+  ];
+
+  /// Cari index halaman dari `imageName` yang dikirim native
+  /// (nama file marker tanpa ekstensi, mis. `a4_5`). `-1` bila tidak dikenal.
+  static int indexOfMarker(String imageName) =>
+      all.indexWhere((c) => c.markerImageName == imageName);
 
   // ------------------------------------------------------- varian uji coba ---
 
   /// Video overlay halaman 1 TANPA audio (VO & BGM sengaja dikosongkan).
   /// Berguna buat test murni video/marker tanpa ribet nyiapin suara.
   static final ArStoryConfig videoOnly = ArStoryConfig(
-    markerImagePath: page1Marker,
+    markerImagePath: page1.markerImagePath,
     // voiceoverUrl & bgmUrl tidak diisi -> cerita tetap jalan (hening).
-    videoPath: page1Video,
+    videoPath: page1.modelVideoPath,
     videoWidthFraction: 0.82,
     videoMuted: true,
     videoLoop: true,
-    subtitles: page1Subtitles,
+    subtitles: StorySubtitles.page1,
   );
 
   /// Plane 3D mentah (tanpa video) + VO & BGM.
   static final ArStoryConfig modelOnly = ArStoryConfig(
-    markerImagePath: page1Marker,
-    voiceoverUrl: page1Voiceover,
+    markerImagePath: page1.markerImagePath,
+    voiceoverUrl: page1.voiceoverUrl,
     bgmUrl: bgm,
     modelPath: plane,
     modelScale: 1.0,
     modelLift: 0.02,
-    subtitles: page1Subtitles,
+    subtitles: StorySubtitles.page1,
   );
 
   /// Mode WebAR (MindAR di WebView) untuk halaman 1.
   ///
-  /// Halaman 2 belum punya varian WebAR: `assets/webar/targets.mind` masih
-  /// hanya berisi marker `a4_1.png`. Setelah dikompilasi ulang dengan
-  /// `a4_2.png` (dan `addAnchor(1)` ditambahkan di `index.html`), buat
-  /// `WebArConfig(story: page2)` di sini.
+  /// `assets/webar/targets.mind` masih hanya berisi marker halaman lama;
+  /// bila ingin WebAR multi-marker, compile ulang targets.mind dengan
+  /// `a4_1..a4_12` lalu buat `WebArConfig` baru di sini.
   static final WebArConfig webAr = WebArConfig(story: page1);
 }
